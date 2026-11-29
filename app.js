@@ -24,7 +24,7 @@ const localDate=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `$
 const legacyFresh=(date=localDate())=>({schemaVersion:1,id:crypto.randomUUID(),date,source:"plans/workout-"+date+".md",status:"planned",startedAt:null,endedAt:null,sessionPausedAt:null,sessionPausedMs:0,activeSetStart:null,activeSetAccumMs:0,activeSetId:null,restDeadline:null,restRemainingMs:90000,restSeconds:90,activeRestSetId:null,restStartedAt:null,restAccumMs:0,exercises:(plans[date]||recurringPlan(date)).map((p,i)=>({id:"exercise-"+i,name:p[0],unit:p[4],sets:Array.from({length:p[1]},(_,j)=>({id:"set-"+i+"-"+j,plannedWeightKg:Array.isArray(p[3])?p[3][j]:p[3],plannedValue:Array.isArray(p[2])?p[2][j]:p[2],weightKg:Array.isArray(p[3])?p[3][j]:p[3],value:Array.isArray(p[2])?p[2][j]:p[2],completed:false,durationMs:null,restMs:null,restSeconds:90,completedAt:null}))})).flatMap((ex,i)=>date==="2026-11-21"&&i===7?[ex,makeBreak(600)]:date>="2026-11-23"&&((Math.round((new Date(date+"T00:00:00Z")-Date.UTC(2026,10,23))/86400000)%2+2)%2===0)&&i===11?[ex,makeBreak(600)]:[ex])});
 
 /* Weekly programme: draft A/B/C, with optional low-load core days. */
-const CYCLE_START="2026-11-30",CYCLE_REVISION=3;
+const CYCLE_START="2026-11-30",CYCLE_REVISION=4;
 const PREVIOUS_CYCLE_TEMPLATES={
  A:[["Жим гантелей лёжа",2,10,15,"reps",150,"Грудь",12],["Тяга гантели с опорой",2,10,15,"perSide",150,"Спина",12],["Жим гантелей вверх сидя",2,8,10,"reps",120,"Плечи",10],["Ягодичный мост",2,12,null,"reps",90,"Ягодичные",15],["Разведения в стороны сидя",2,12,5,"reps",90,"Плечи",15],["Сгибания на бицепс сидя",2,8,10,"perSide",90,"Бицепс",12],["Разгибание на трицепс лёжа",2,12,5,"reps",90,"Трицепс",15]],
  B:[["Тяга гантели с опорой",2,10,15,"perSide",150,"Спина",12],["Жим гантелей узко лёжа",2,10,10,"reps",150,"Грудь",12],["Обратные разведения сидя",2,12,5,"reps",90,"Плечи",15],["Ягодичный мост",2,12,null,"reps",90,"Ягодичные",15],["Отведение ноги лёжа на боку",2,10,null,"perSide",90,"Ягодичные",12],["Молотковые сгибания",2,8,10,"perSide",90,"Бицепс",12],["Разгибание на трицепс лёжа",2,12,5,"reps",90,"Трицепс",15]],
@@ -35,15 +35,16 @@ const PREVIOUS_CYCLE_TEMPLATES={
  rest:[]
 };
 
+const PREVIOUS_A_ORDER=[["Жим гантелей лёжа",3,12,15,"reps",150,"Грудь",12],["Тяга гантели с опорой",3,10,15,"perSide",150,"Спина",12],["Отжимания",2,12,null,"reps",120,"Грудь",12],["Разведения в стороны сидя",2,15,5,"reps",90,"Плечи",15],["Сгибания на бицепс сидя",2,10,12,"perSide",90,"Бицепс",10],["Ягодичный мост",2,15,null,"reps",90,"Ягодичные",15],["Разгибание на трицепс лёжа",2,15,5,"reps",90,"Трицепс",15],["Ягодичный мост с гантелью",2,15,5,"reps",90,"Ягодичные",15],["Подъёмы на носки стоя с опорой",3,20,null,"reps",90,"Икры",20],["Прямые скручивания",3,20,null,"reps",60,"Корпус",20],["Обратные скручивания",3,20,null,"reps",60,"Корпус",20],["Мёртвый жук",3,18,null,"perSide",90,"Корпус",18],["Bird dog",3,10,null,"perSide",60,"Корпус",10],["Планка",3,45,null,"seconds",60,"Корпус",45],["Боковая планка",3,30,null,"seconds",60,"Корпус",30]];
 const CYCLE_TEMPLATES={
  "A": [
   [
-   "Жим гантелей лёжа",
-   3,
+   "Отжимания",
+   2,
    12,
-   15,
+   null,
    "reps",
-   150,
+   120,
    "Грудь",
    12
   ],
@@ -58,34 +59,14 @@ const CYCLE_TEMPLATES={
    12
   ],
   [
-   "Отжимания",
-   2,
+   "Жим гантелей лёжа",
+   3,
    12,
-   null,
+   15,
    "reps",
-   120,
+   150,
    "Грудь",
    12
-  ],
-  [
-   "Разведения в стороны сидя",
-   2,
-   15,
-   5,
-   "reps",
-   90,
-   "Плечи",
-   15
-  ],
-  [
-   "Сгибания на бицепс сидя",
-   2,
-   10,
-   12,
-   "perSide",
-   90,
-   "Бицепс",
-   10
   ],
   [
    "Ягодичный мост",
@@ -95,16 +76,6 @@ const CYCLE_TEMPLATES={
    "reps",
    90,
    "Ягодичные",
-   15
-  ],
-  [
-   "Разгибание на трицепс лёжа",
-   2,
-   15,
-   5,
-   "reps",
-   90,
-   "Трицепс",
    15
   ],
   [
@@ -138,6 +109,16 @@ const CYCLE_TEMPLATES={
    20
   ],
   [
+   "Разведения в стороны сидя",
+   2,
+   15,
+   5,
+   "reps",
+   90,
+   "Плечи",
+   15
+  ],
+  [
    "Обратные скручивания",
    3,
    20,
@@ -148,6 +129,16 @@ const CYCLE_TEMPLATES={
    20
   ],
   [
+   "Сгибания на бицепс сидя",
+   2,
+   10,
+   12,
+   "perSide",
+   90,
+   "Бицепс",
+   10
+  ],
+  [
    "Мёртвый жук",
    3,
    18,
@@ -156,6 +147,16 @@ const CYCLE_TEMPLATES={
    90,
    "Корпус",
    18
+  ],
+  [
+   "Разгибание на трицепс лёжа",
+   2,
+   15,
+   5,
+   "reps",
+   90,
+   "Трицепс",
+   15
   ],
   [
    "Bird dog",
@@ -564,8 +565,8 @@ const CYCLE_DAYS=["core3","A","core1","B","core2","C","core3"];
 const CYCLE_LABELS={A:"Силовая A",B:"Силовая B",C:"Силовая C",core1:"Лёгкий корпус A",core2:"Лёгкий корпус B",core3:"Лёгкий корпус / отдых",rest:"Восстановление"};
 function cycleKey(date){const d=new Date(date+"T00:00:00Z");return Number.isFinite(d.getTime())?CYCLE_DAYS[d.getUTCDay()]:"rest";}
 function cycleExercise(p,i){return {id:"exercise-"+i,name:p[0],unit:p[4],primaryGroup:p[6],targetMax:p[7],sets:Array.from({length:p[1]},(_,j)=>({id:"set-"+i+"-"+j,plannedWeightKg:p[3],plannedValue:p[2],weightKg:p[3],value:p[2],completed:false,durationMs:null,restMs:null,restSeconds:p[5],completedAt:null,rir:null}))};}
-const fresh=(date=localDate())=>{const s=legacyFresh(date);if(date<CYCLE_START)return s;const key=cycleKey(date);return {...s,source:"weekly-cycle-v4.1:"+key,cycleRevision:CYCLE_REVISION,planKey:key,planDraft:false,orderPending:true,exercises:CYCLE_TEMPLATES[key].map(cycleExercise)};};
-function untouchedLegacy(s){if(!s||s.startedAt||s.endedAt||s.status!=="planned"||s.activeSetId||s.activeRestSetId||!Array.isArray(s.exercises))return false;const b=s.cycleRevision===2?(PREVIOUS_CYCLE_TEMPLATES[s.planKey||cycleKey(s.date)]||[]).map(cycleExercise):legacyFresh(s.date).exercises;return s.exercises.length===b.length&&s.exercises.every((e,i)=>{const q=b[i];return e.name===q.name&&e.unit===q.unit&&e.sets.length===q.sets.length&&(e.unit!=="break"||(!e.completed&&!e.breakStartedAt&&!e.breakElapsedMs&&e.durationSeconds===q.durationSeconds))&&e.sets.every((x,j)=>{const y=q.sets[j];return !x.completed&&!x.completedAt&&x.durationMs==null&&x.restMs==null&&x.rir==null&&x.weightKg===y.weightKg&&x.value===y.value&&x.plannedValue===y.plannedValue&&x.plannedWeightKg===y.plannedWeightKg&&x.restSeconds===y.restSeconds;});});}
+const fresh=(date=localDate())=>{const s=legacyFresh(date);if(date<CYCLE_START)return s;const key=cycleKey(date);return {...s,source:"weekly-cycle-v4.2:"+key,cycleRevision:CYCLE_REVISION,planKey:key,planDraft:false,orderPending:key==="B"||key==="C",exercises:CYCLE_TEMPLATES[key].map(cycleExercise)};};
+function untouchedLegacy(s){if(!s||s.startedAt||s.endedAt||s.status!=="planned"||s.activeSetId||s.activeRestSetId||!Array.isArray(s.exercises))return false;const b=s.cycleRevision===3&&cycleKey(s.date)==="A"?PREVIOUS_A_ORDER.map(cycleExercise):s.cycleRevision===2?(PREVIOUS_CYCLE_TEMPLATES[s.planKey||cycleKey(s.date)]||[]).map(cycleExercise):legacyFresh(s.date).exercises;return s.exercises.length===b.length&&s.exercises.every((e,i)=>{const q=b[i];return e.name===q.name&&e.unit===q.unit&&e.sets.length===q.sets.length&&(e.unit!=="break"||(!e.completed&&!e.breakStartedAt&&!e.breakElapsedMs&&e.durationSeconds===q.durationSeconds))&&e.sets.every((x,j)=>{const y=q.sets[j];return !x.completed&&!x.completedAt&&x.durationMs==null&&x.restMs==null&&x.rir==null&&x.weightKg===y.weightKg&&x.value===y.value&&x.plannedValue===y.plannedValue&&x.plannedWeightKg===y.plannedWeightKg&&x.restSeconds===y.restSeconds;});});}
 function weekDates(date){const d=new Date(date+"T00:00:00Z");if(!Number.isFinite(d.getTime()))return [];d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setUTCDate(x.getUTCDate()+i);return x.toISOString().slice(0,10)});}
 function primaryGroup(ex){if(ex.primaryGroup)return ex.primaryGroup;const p=Object.values(CYCLE_TEMPLATES).flat().find(x=>x[0]===ex.name);if(p)return p[6];if(/планка|скручивания|мёртвый жук|bird dog/i.test(ex.name))return "Корпус";if(/отжимания|жим.*лёжа/i.test(ex.name))return "Грудь";if(/тяга.*наклоне|шраги/i.test(ex.name))return "Спина";if(/румынская тяга/i.test(ex.name))return "Задняя поверхность бедра";if(/носки/i.test(ex.name))return "Икры";if(/жим арнольда/i.test(ex.name))return "Плечи";return "Прочее";}
 function weeklyVolume(date,sessions){const totals={};const add=(g,k,n)=>{(totals[g]??={planned:0,done:0})[k]+=n;};for(const day of weekDates(date)){const x=sessions[day];const exercises=x?.exercises||(day>=CYCLE_START?CYCLE_TEMPLATES[cycleKey(day)].map(cycleExercise):[]);for(const e of exercises){if(e.unit==="break")continue;const g=primaryGroup(e);add(g,"planned",e.sets.length);add(g,"done",e.sets.filter(s=>s.completed).length);}}return totals;}
@@ -574,7 +575,7 @@ function lastExerciseResult(name,date,sessions){for(const day of Object.keys(ses
 let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch{}if(!data||data.schemaVersion!==1)data=fresh();
 if(data&&data.date&&!history[data.date])history[data.date]=data;
 // Only exact, untouched future defaults are eligible for migration.
-for(const day of Object.keys(history)){const old=history[day];if(day>=CYCLE_START&&(!old.cycleRevision||old.cycleRevision===2)&&untouchedLegacy(old)){history[day]=fresh(day);if(data.date===day)data=history[day];}}
+for(const day of Object.keys(history)){const old=history[day];if(day>=CYCLE_START&&(!old.cycleRevision||old.cycleRevision===2||(old.cycleRevision===3&&cycleKey(day)==="A"))&&untouchedLegacy(old)){history[day]=fresh(day);if(data.date===day)data=history[day];}}
 // Repair the incorrectly generated 16 Nov session only if no sets or timers were used.
 const wrong16=history["2026-11-16"];
 if(wrong16&&wrong16.exercises?.length===16&&!wrong16.startedAt&&!wrong16.endedAt&&wrong16.exercises.every(e=>e.sets.every(s=>!s.completed&&s.durationMs===null))){const corrected=fresh("2026-11-16");history["2026-11-16"]=corrected;if(data.date==="2026-11-16")data=corrected;localStorage.setItem(HISTORY_KEY,JSON.stringify(history));}
@@ -706,7 +707,7 @@ function renderWeeklyPanel(){
  const days=weekDates(data.date);
  const buttons=days.map(d=>{const x=history[d];const key=x?.planKey||(d>=CYCLE_START?cycleKey(d):null);const label=key?CYCLE_LABELS[key]:"Архив";return '<button type="button" class="btn week-day" data-week-date="'+d+'" '+(d===data.date?'aria-current="date"':'')+'>'+d.slice(8)+'.'+d.slice(5,7)+' · '+esc(label)+'</button>';}).join("");
  const counts=weeklyVolume(data.date,{...history,[data.date]:data});
- root.innerHTML='<h2>Недельный цикл</h2><div style="display:flex;gap:6px;flex-wrap:wrap">'+buttons+'</div><p class="muted">'+(data.date>=CYCLE_START?'Пн/Ср/Пт — силовые; остальные дни — лёгкий корпус или отдых. Состав A/B/C согласован, порядок предварительный. Полный объём — цель, не стартовая нагрузка. Начинать с сокращённого объёма, только после допуска к нагрузке. При недомогании — отдых. Упражнения стоя и с нагрузкой на ноги — только при подтверждённой допустимости.':'История прежней программы.')+'</p>'+(!data.startedAt&&!data.endedAt&&["A","B","C"].includes(data.planKey)?'<button type="button" class="btn" id="reduce-volume">Сократить объём на сегодня</button>':'')+'<h3>Подходы за неделю</h3><div>'+Object.entries(counts).map(([g,n])=>'<div class="flex"><span>'+esc(g)+'</span><strong>'+n.done+' / '+n.planned+'</strong></div>').join("")+'</div><p class="muted">Выполнено / запланировано; один подход относится к основной группе, подход на обе стороны считается один раз. Косвенная нагрузка не включена. RIR — повторы в запасе: 0 = отказ, 3 = ещё три повтора. Для удержаний можно оставить пустым.</p><p class="muted">Прогрессия: сначала верхняя граница повторений во всех подходах с хорошей техникой и RIR 2–3, затем небольшой шаг веса. Автоматического повышения нет.</p>';
+ root.innerHTML='<h2>Недельный цикл</h2><div style="display:flex;gap:6px;flex-wrap:wrap">'+buttons+'</div><p class="muted">'+(data.date>=CYCLE_START?'Пн/Ср/Пт — силовые; остальные дни — лёгкий корпус или отдых. Состав A/B/C согласован; порядок A согласован, B/C пока предварительный. Полный объём — цель, не стартовая нагрузка. Начинать с сокращённого объёма, только после допуска к нагрузке. При недомогании — отдых. Упражнения стоя и с нагрузкой на ноги — только при подтверждённой допустимости.':'История прежней программы.')+'</p>'+(!data.startedAt&&!data.endedAt&&["A","B","C"].includes(data.planKey)?'<button type="button" class="btn" id="reduce-volume">Сократить объём на сегодня</button>':'')+'<h3>Подходы за неделю</h3><div>'+Object.entries(counts).map(([g,n])=>'<div class="flex"><span>'+esc(g)+'</span><strong>'+n.done+' / '+n.planned+'</strong></div>').join("")+'</div><p class="muted">Выполнено / запланировано; один подход относится к основной группе, подход на обе стороны считается один раз. Косвенная нагрузка не включена. RIR — повторы в запасе: 0 = отказ, 3 = ещё три повтора. Для удержаний можно оставить пустым.</p><p class="muted">Прогрессия: сначала верхняя граница повторений во всех подходах с хорошей техникой и RIR 2–3, затем небольшой шаг веса. Автоматического повышения нет.</p>';
 }
 
 function guideHTML(name){
