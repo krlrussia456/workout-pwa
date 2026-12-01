@@ -1,5 +1,5 @@
-const CACHE="food-diary-workout-v50";
-const FILES=["./","./stats/daily.json","./dashboard.html","./dashboard.css?v=20261122-2","./dashboard.js?v=20261122-2","./index.html","./exercise-guide.js?v=20261122-36","./app.js?v=20261129-50","./manifest.webmanifest","./icon.svg"];
+const CACHE="food-diary-workout-v51";
+const FILES=["./","./stats/daily.json","./dashboard.html","./dashboard.css?v=20261122-2","./dashboard.js?v=20261122-2","./index.html","./exercise-guide.js?v=20261122-36","./app.js?v=20261201-51","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("food-diary-workout-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{const request=event.request,url=new URL(request.url);if(request.method!=="GET"||url.origin!==self.location.origin)return;
