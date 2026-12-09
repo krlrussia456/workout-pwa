@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "aggregated-daily-statistics",
-  "updatedAt": "2026-12-09T07:57:44.427Z",
+  "updatedAt": "2026-12-09T08:01:41.945Z",
   "goals": {
     "kcal": 1800,
     "protein": 160,
@@ -731,10 +731,10 @@
     },
     {
       "date": "2026-12-09",
-      "kcal": 330.8,
+      "kcal": 380.3,
       "protein": 21.6,
       "fat": 19.9,
-      "carbs": 14.7,
+      "carbs": 26.8,
       "weight": 93.6,
       "waist": null,
       "steps": null,
