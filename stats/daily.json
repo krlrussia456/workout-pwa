@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "aggregated-daily-statistics",
-  "updatedAt": "2026-12-14T20:09:53.059Z",
+  "updatedAt": "2026-12-15T06:47:36.643Z",
   "goals": {
     "kcal": 1800,
     "protein": 160,
@@ -816,6 +816,21 @@
       "waist": null,
       "steps": 8172,
       "distance": 6.55,
+      "workoutCount": 0,
+      "exerciseCount": 0,
+      "completedSets": 0,
+      "workoutMinutes": 0
+    },
+    {
+      "date": "2026-12-15",
+      "kcal": null,
+      "protein": null,
+      "fat": null,
+      "carbs": null,
+      "weight": 94.4,
+      "waist": null,
+      "steps": null,
+      "distance": null,
       "workoutCount": 0,
       "exerciseCount": 0,
       "completedSets": 0,
